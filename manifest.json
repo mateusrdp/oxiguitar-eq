@@ -1,5 +1,5 @@
 {
-  "interface": "1.16",
+  "interface": "2.0",
   "id": "oxiguitar.eq",
   "name": "Equalizer",
   "version": "0.5.0",
