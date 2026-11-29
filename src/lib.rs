@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! OxiGuitar's equalizer plugin (plugin interface 1.5; mateusrdp/oxiguitar#152,
-//! docs/design/clean-and-distorted.md): the effect `eq`, which shapes a
-//! track's sound after its instrument, on every class of instrument and
-//! with or without an amp model.
+//! OxiGuitar's equalizer plugin (mateusrdp/oxiguitar#152,
+//! docs/design/clean-and-distorted.md): the effect `eq`, which shapes a track's
+//! sound after its instrument, on every class of instrument and with or without
+//! an amp model.
 //!
 //! - `eq` is the filters: Robert Bristow-Johnson's cookbook biquads, our
 //!   own code, no latency.
 //! - `settings` is a track's choice: off, three bands (Bass, Middle,
 //!   Treble) or ten (31 Hz to 16 kHz), each −12 to +12 dB.
 //! - `section` shows it in the Track tab, as the section "Equalizer"
-//!   (`ui/eq.slint`, plugin interface 1.16).
+//!   (`ui/eq.slint`).
 //!
-//! A change of the section while the song plays reaches the running
-//! equalizer (interface 1.5), whose bands glide to their new gains.
+//! A change of the section while the song plays reaches the running equalizer,
+//! whose bands glide to their new gains.
 
 use oxiguitar_plugin::audio::PrepareEffect;
 use oxiguitar_plugin::{Effect, Error, Host, Plugin, Processor, Ui, Update};
@@ -65,9 +65,9 @@ impl Effect for Equalizers {
         ))))
     }
 
-    /// The track's new settings while the song plays (interface 1.5,
-    /// mateusrdp/oxiguitar#232): every band's new gain, which the bands
-    /// glide to.
+    /// The track's new settings while the song plays
+    /// (mateusrdp/oxiguitar#232): every band's new gain, which the bands glide
+    /// to.
     fn update(&self, prepare: &PrepareEffect, _previous: &str) -> Result<Option<Update>, Error> {
         let track = settings::Track::from_text(&prepare.track.settings);
         let gains: [f64; settings::ALL] = track.every_band().map(|b| b.gain);
@@ -126,6 +126,7 @@ mod tests {
                 capo: 0,
                 settings: settings.into(),
             },
+            beats: Vec::new(),
         }
     }
 
