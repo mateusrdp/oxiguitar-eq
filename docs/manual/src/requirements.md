@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- OxiGuitar 0.24 or later (plugin interface 2.0). See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/). Version 0.3 of the plugin works with OxiGuitar 0.20 and later, version 0.2 with 0.14 and later.
+- OxiGuitar 0.25 or later (plugin interface 3.0). See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/). Version 0.3 of the plugin works with OxiGuitar 0.20 and later, version 0.2 with 0.14 and later.
 - Windows, macOS or Linux.
 - A plugin that plays the track, since the equalizer shapes sound that another plugin makes.
 

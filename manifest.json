@@ -1,5 +1,5 @@
 {
-  "interface": "2.0",
+  "interface": "3.0",
   "id": "oxiguitar.eq",
   "name": "Equalizer",
   "version": "0.6.0",
@@ -9,9 +9,6 @@
   "homepage": "https://github.com/mateusrdp/oxiguitar-eq",
   "effects": [
     { "id": "eq", "name": "Equalizer", "order": 300 }
-  ],
-  "track_sections": [
-    { "id": "eq", "title": "Equalizer" }
   ],
   "ui": "ui/eq.slint",
   "views": [
