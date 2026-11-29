@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! The Track tab's section "Equalizer", for every class of instrument:
-//! the mode (Off, Basic, Graphic), a slider per band of the mode picked,
-//! and Flat, which sets them to 0 dB. Drawn by `ui/eq.slint` (plugin
-//! interface 1.16); this side sets its properties and changes the track's
-//! settings when the user moves something.
+//! The Track tab's section "Equalizer", for every class of instrument: the
+//! mode (Off, Basic, Graphic), a slider per band of the mode picked, and Flat,
+//! which sets them to 0 dB. Drawn by `ui/eq.slint`; this side sets its
+//! properties and changes the track's settings when the user moves something.
 
 use std::sync::Mutex;
 
