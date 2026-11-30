@@ -522,7 +522,7 @@ dependencies = [
 
 [[package]]
 name = "oxiguitar-eq-plugin"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "oxiguitar-host",
  "oxiguitar-plugin",
