@@ -21,12 +21,24 @@ const MODES: [(Mode, &str); 3] = [
     (Mode::Graphic, "Graphic (10 bands)"),
 ];
 
-/// The names of the bands of `mode`.
-fn names(mode: Mode) -> Vec<&'static str> {
+/// The names of the bands of `mode`, as a fader is labelled: the basic
+/// mode's words, the graphic mode's frequencies as graphic equalizers print
+/// them ("125", "1k"), so ten faders fit a narrow Track tab
+/// (mateusrdp/oxiguitar#353).
+fn names(mode: Mode) -> Vec<String> {
     match mode {
         Mode::Off => Vec::new(),
-        Mode::Basic => BASIC.iter().map(|b| b.0).collect(),
-        Mode::Graphic => GRAPHIC.iter().map(|b| b.0).collect(),
+        Mode::Basic => BASIC.iter().map(|b| b.0.to_owned()).collect(),
+        Mode::Graphic => GRAPHIC
+            .iter()
+            .map(|&(_, f)| {
+                if f >= 1000.0 {
+                    format!("{}k", (f / 1000.0).round())
+                } else {
+                    format!("{}", f.floor())
+                }
+            })
+            .collect(),
     }
 }
 
@@ -40,9 +52,10 @@ pub fn properties(settings: &Map<String, Json>) -> Vec<(String, Value)> {
         .zip(&gains)
         .map(|(name, gain)| {
             Value::Struct(vec![
-                ("name".into(), Value::String(name.into())),
+                ("name".into(), Value::String(name)),
                 ("gain".into(), Value::Number(f64::from(*gain))),
-                ("text".into(), Value::String(format!("{gain:+.1} dB"))),
+                // The number alone over a fader: every one is in dB.
+                ("text".into(), Value::String(format!("{gain:+.1}"))),
             ])
         })
         .collect();
@@ -206,14 +219,20 @@ mod tests {
         let basic = properties(&settings);
         let b = bands(&basic);
         assert_eq!(b.len(), 3);
-        assert_eq!(b[0], ("Bass".into(), 0.0, "+0.0 dB".into()));
+        assert_eq!(b[0], ("Bass".into(), 0.0, "+0.0".into()));
         assert_eq!(get(&basic, "minimum"), &Value::Number(-12.0));
         // Flat is greyed out while every band is at 0 dB.
         assert_eq!(get(&basic, "can-flatten"), &Value::Bool(false));
         chose(&mut settings, 2.0);
         let graphic = bands(&properties(&settings));
         assert_eq!(graphic.len(), 10);
-        assert_eq!(graphic[9].0, "16 kHz");
+        let names: Vec<&str> = graphic.iter().map(|b| b.0.as_str()).collect();
+        assert_eq!(
+            names,
+            [
+                "31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"
+            ]
+        );
     }
 
     /// Each mode keeps its own bands; a band is rounded and clamped; Flat

@@ -9,7 +9,7 @@ In plain words: an equalizer turns some frequencies up and others down, like the
   - **Off**, the default: the track passes untouched.
   - **Basic**, three bands like an amp's tone stack: Bass (low shelf, 120 Hz), Middle (peak, 700 Hz), Treble (high shelf, 3.2 kHz).
   - **Graphic**, ten bands one octave apart: 31, 62, 125, 250 and 500 Hz, 1, 2, 4, 8 and 16 kHz.
-  - Every band −12 to +12 dB in half-decibel steps, one slider each; **Flat** sets the mode's bands back to 0 dB. Both modes keep their values, so switching between them loses nothing.
+  - Every band −12 to +12 dB in half-decibel steps, one vertical slider each, side by side as on a graphic equalizer; **Flat** sets the mode's bands back to 0 dB. Both modes keep their values, so switching between them loses nothing.
   - It works while the song plays: the sound changes as you move a slider, each band gliding to its new gain in 20 ms, so nothing clicks.
 - No latency, and nothing allocated while it plays. The filters are Robert Bristow-Johnson's cookbook biquads, our own code, with no other library.
 - With the NAM plugin on the same track, OxiGuitar runs the amp first and then the equalizer; the Track tab moves one before the other.

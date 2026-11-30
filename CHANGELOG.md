@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Vertical sliders** (mateusrdp/oxiguitar#353): the Equalizer section draws its bands as a row of thin vertical sliders, closer together, the gain on top and the band below in smaller type, as a graphic equalizer's faders: "+3.5" over "125" or "1k" (every gain is in dB, every band in Hz). The faders take 20 to 40 px each, so ten fit a narrow Track tab, and the section takes much less height.
+
 ## [0.7.0] - 2026-11-29
 
 ### Changed
