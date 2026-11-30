@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
 // The Track tab's Equalizer section: the mode, the bands of the mode picked
-// as a row of thin vertical sliders (dB on top, the band below, as a
-// graphic equalizer's faders; mateusrdp/oxiguitar#353), and Flat. The
+// as a row of thin vertical sliders (the gain in dB on top, the band below,
+// as a graphic equalizer's faders; mateusrdp/oxiguitar#353), and Flat. The
 // plugin sets every property (src/section.rs) and hears what the user
 // changes.
 
@@ -41,11 +41,14 @@ export component EqSection {
             }
         }
         if root.bands.length > 0: HorizontalLayout {
-            spacing: 2px;
+            spacing: 1px;
             alignment: start;
+            // As wide as the room allows, 20 to 40 px a fader.
             for band[i] in root.bands: VerticalLayout {
                 spacing: 2px;
-                width: 36px;
+                min-width: 20px;
+                max-width: 40px;
+                horizontal-stretch: 1;
                 Text {
                     text: band.text;
                     font-size: 9px;
