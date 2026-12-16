@@ -20,7 +20,7 @@ The manual is at <https://mateusrdp.github.io/oxiguitar-eq/>. Its source is in [
 
 ## Install
 
-Every [release](https://github.com/mateusrdp/oxiguitar-eq/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb` and an `.rpm` for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-eq/install.html) says which one to use and how to keep it updated. The plugin needs OxiGuitar 0.25 or later (plugin interface 3.0); its 0.3 releases work with 0.20 and later, its 0.2 releases with 0.14 and later, its 0.1 releases with 0.11 and later.
+Every [release](https://github.com/mateusrdp/oxiguitar-eq/releases) holds a zip per system (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS), a `.deb` and an `.rpm` for Linux, a per-user Windows installer (no administrator needed), a macOS `.pkg`, and a `SHA256SUMS` file. The [manual's install page](https://mateusrdp.github.io/oxiguitar-eq/install.html) says which one to use and how to keep it updated. The plugin needs OxiGuitar 0.29 or later (plugin interface 3.3); its 0.3 releases work with 0.20 and later, its 0.2 releases with 0.14 and later, its 0.1 releases with 0.11 and later.
 
 ## Build and test
 
