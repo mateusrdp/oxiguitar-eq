@@ -504,7 +504,7 @@ mod tests {
         let (mut a, mut b) = (sound.clone(), sound.clone());
         let mut chain = Chain::new(&bands, 48_000.0);
         chain.process(&mut a, &mut b);
-        let (mut c, mut d) = (sound.clone(), sound.clone());
+        let (mut c, mut d) = (sound.clone(), sound);
         let mut bank = Bank::new(&bands, 48_000.0);
         for (l, r) in c.chunks_mut(100).zip(d.chunks_mut(100)) {
             bank.process(l, r);
