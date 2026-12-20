@@ -2,795 +2,2584 @@
   "version": "1.0.0",
   "project": {
     "name": "oxiguitar-eq",
-    "description": "oxiguitar-eq plugin for OxiGuitar",
     "languages": [
       "json",
+      "markdown",
+      "python",
       "rust",
+      "shell",
       "slint",
-      "toml"
+      "toml",
+      "yaml"
     ],
     "frameworks": [
       "Slint"
     ],
-    "analyzedAt": "2026-11-26T22:00:00.000Z",
-    "analyzedCommit": "0d9ca1b0addf0175f4e001ffdcb61cb71f4a5b1e"
+    "description": "The equalizer plugin for OxiGuitar: a per-track EQ (Off, three-band Basic, ten-band Graphic) implemented as a Rust plugin with a Slint UI, shipped as eq.oxp, built against the OxiGuitar plugin SDK and loaded by OxiGuitar 0.25+.",
+    "analyzedAt": "2026-12-14T13:03:40.397Z",
+    "gitCommitHash": "790ba78c49735eeb43c92cbeda52833c24185f0e"
   },
   "nodes": [
     {
-      "id": "file:.github/workflows/ci.yml",
+      "id": "pipeline:.github/workflows/ci.yml",
       "type": "pipeline",
-      "name": "CI Workflow",
-      "summary": "Build, test, and lint for the EQ plugin",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Continuous integration for every push and pull request: builds, formats, lints, tests and license-checks the eq plugin. The test job runs over a six-system matrix (Linux, Windows and macOS on x86_64 and ARM64), installing system packages through scripts/apt-install.sh so a slow mirror cannot fail the job, and verifies the manual's features page against the tests with scripts/test-all.py --features-only; the ci-success job sums up every other job.",
       "tags": [
         "ci",
-        "yaml"
+        "github-actions",
+        "testing",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/ci.yml"
+      "complexity": "moderate",
+      "languageNotes": "GitHub Actions run jobs in parallel and steps sequentially within a job; a matrix multiplies one job across systems, and a single ci-success job is the one check branch protection requires."
     },
     {
-      "id": "file:.github/workflows/docs.yml",
+      "id": "pipeline:.github/workflows/docs.yml",
       "type": "pipeline",
-      "name": "Docs Workflow",
-      "summary": "Build and publish EQ plugin documentation",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the Equalizer plugin manual with mdBook v0.5.4, pinned by SHA-256, from docs/manual; the build fails on any mdBook WARN or ERROR and checks internal links, then publishes to GitHub Pages (mateusrdp.github.io/oxiguitar-eq/) on pushes to main or a manual workflow dispatch.",
       "tags": [
         "ci",
-        "docs",
-        "yaml"
+        "documentation",
+        "mdbook",
+        "github-pages"
       ],
       "complexity": "simple",
-      "filePath": ".github/workflows/docs.yml"
+      "languageNotes": "Pinning a tool by commit SHA and checksum makes the documentation build reproducible; deploying only from main keeps feature-branch doc builds from publishing."
     },
     {
-      "id": "file:.github/workflows/publish.yml",
+      "id": "pipeline:.github/workflows/publish.yml",
       "type": "pipeline",
-      "name": "Publish Workflow",
-      "summary": "Publish release artifacts",
-      "tags": [
-        "ci",
-        "release",
-        "yaml"
-      ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/publish.yml"
-    },
-    {
-      "id": "file:.github/workflows/release.yml",
-      "type": "pipeline",
-      "name": "Release Workflow",
-      "summary": "Create and tag releases",
+      "name": "publish.yml",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Publishes a release by delegating to the shared workflow mateusrdp/oxiguitar-packages/.github/workflows/plugin-publish.yml@main, passing the PACKAGES_TOKEN and WINGET_TOKEN secrets; the winget package id is currently commented out.",
       "tags": [
         "ci",
         "release",
-        "yaml"
+        "publishing"
       ],
-      "complexity": "simple",
-      "filePath": ".github/workflows/release.yml"
+      "complexity": "simple"
     },
     {
-      "id": "file:README.md",
-      "type": "document",
-      "name": "README",
-      "summary": "EQ plugin overview: parametric equalizer for OxiGuitar",
+      "id": "pipeline:.github/workflows/release.yml",
+      "type": "pipeline",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Builds and publishes the release artifacts on v* tags as a draft, delegating to mateusrdp/oxiguitar-packages/.github/workflows/plugin-release.yml@main: build-oxp.sh compiles the .oxp on Linux, Windows and macOS (x86_64 and ARM64), and the shared workflow zips them, packages .deb, .rpm, a per-user Windows installer and a macOS .pkg, and writes SHA256SUMS. Its own test step is off because ci.yml already covers six systems.",
       "tags": [
-        "docs"
+        "ci",
+        "release",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": "README.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:CHANGELOG.md",
-      "type": "document",
-      "name": "CHANGELOG",
-      "summary": "Version history",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CHANGELOG.md"
-    },
-    {
-      "id": "file:CLAUDE.md",
-      "type": "document",
-      "name": "CLAUDE",
-      "summary": "Development guidelines",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CLAUDE.md"
-    },
-    {
-      "id": "file:CONTRIBUTING.md",
-      "type": "document",
-      "name": "CONTRIBUTING",
-      "summary": "Contributor guidelines",
-      "tags": [
-        "docs"
-      ],
-      "complexity": "simple",
-      "filePath": "CONTRIBUTING.md"
-    },
-    {
-      "id": "file:Cargo.toml",
+      "id": "config:Cargo.toml",
       "type": "config",
       "name": "Cargo.toml",
-      "summary": "Dependencies",
+      "filePath": "Cargo.toml",
+      "summary": "The crate manifest for oxiguitar-eq-plugin v0.7.2: Rust edition 2024 with MSRV 1.99, the SDK and test crates as git dependencies on OxiGuitar's tag v0.29.0 (nothing on crates.io), an oxp feature for the cdylib build, and lints that deny unsafe_code (except the two attributes export_plugin! generates) and warn on missing docs.",
       "tags": [
-        "config"
+        "configuration",
+        "rust",
+        "cargo",
+        "dependencies"
       ],
-      "complexity": "simple",
-      "filePath": "Cargo.toml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:clippy.toml",
+      "id": "config:clippy.toml",
       "type": "config",
       "name": "clippy.toml",
-      "summary": "Clippy configuration",
+      "filePath": "clippy.toml",
+      "summary": "Clippy configuration: MSRV 1.99, and unwrap, expect, panic and indexing/slicing allowed in tests only.",
       "tags": [
-        "config"
+        "configuration",
+        "rust",
+        "clippy",
+        "linting"
       ],
-      "complexity": "simple",
-      "filePath": "clippy.toml"
+      "complexity": "simple"
     },
     {
-      "id": "file:deny.toml",
+      "id": "config:deny.toml",
       "type": "config",
       "name": "deny.toml",
-      "summary": "Cargo deny config",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny policy: CI fails on a dependency whose licence is not on the GPL-3.0-compatible allow-list, on known security advisories, on yanked crates, or from unknown sources; the six shipped targets are listed so dependencies no build compiles are not counted, and OxiGuitar's repository is the only allowed git source.",
       "tags": [
-        "config"
+        "configuration",
+        "licensing",
+        "security",
+        "cargo-deny"
       ],
-      "complexity": "simple",
-      "filePath": "deny.toml"
+      "complexity": "moderate"
     },
     {
-      "id": "file:rustfmt.toml",
-      "type": "config",
-      "name": "rustfmt.toml",
-      "summary": "Rustfmt config",
-      "tags": [
-        "config"
-      ],
-      "complexity": "simple",
-      "filePath": "rustfmt.toml"
-    },
-    {
-      "id": "file:manifest.json",
+      "id": "config:manifest.json",
       "type": "config",
       "name": "manifest.json",
-      "summary": "Plugin manifest",
+      "filePath": "manifest.json",
+      "summary": "The plugin manifest OxiGuitar reads: interface 3.0, id oxiguitar.eq, version 0.7.2, one effect eq with order 300 (after pedals and amp models), the Slint UI at ui/eq.slint, the EqSection view placed in the track dialog, and the manual key giving the manual's address.",
       "tags": [
-        "config"
+        "configuration",
+        "plugin-manifest",
+        "slint"
       ],
-      "complexity": "simple",
-      "filePath": "manifest.json"
+      "complexity": "simple"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "type": "config",
+      "name": "rustfmt.toml",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt configuration: edition 2024, 100-column lines, field init shorthand.",
+      "tags": [
+        "configuration",
+        "rust",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "type": "document",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "summary": "Standing rules for working on this repository with Claude: libraries exactly as published, never commit the corpus, no telemetry or network use by the app, no AI attribution anywhere, stack PRs, run scripts/test-all.py before every PR, and the branch model (develop for pull requests, main for released work, v* tags by the maintainer).",
+      "tags": [
+        "documentation",
+        "ai-workflow",
+        "rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to contribute: branch from develop and open pull requests against it, keep CI green (ci-success sums up every job), give every feature tests and a row on the manual's Features page in the same PR, and run scripts/test-all.py before opening one.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "dco"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "The project's front page: what the equalizer plugin is (a three-band or ten-band EQ on any track, with or without an amp model), its modes and band ranges, where the manual lives, which release files exist, how to build and test (cargo test, build-oxp.sh, scripts/test-all.py), credits and the GPL-3.0-or-later licence.",
+      "tags": [
+        "documentation",
+        "readme",
+        "overview"
+      ],
+      "complexity": "simple"
     },
     {
       "id": "file:build-oxp.sh",
-      "type": "script",
+      "type": "file",
       "name": "build-oxp.sh",
-      "summary": "Plugin packaging script",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system it runs on: dist/eq-VERSION-SYSTEM-ARCH.oxp. It compiles the cdylib with the oxp feature, and on macOS builds both processors and joins them into one universal dylib with lipo before packing. .github/workflows/release.yml runs it on each system.",
       "tags": [
-        "script"
+        "build",
+        "shell",
+        "packaging"
       ],
-      "complexity": "simple",
-      "filePath": "build-oxp.sh"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/SUMMARY.md",
+      "id": "function:build-oxp.sh:pack",
+      "type": "function",
+      "name": "pack",
+      "filePath": "build-oxp.sh",
+      "lineRange": [
+        34,
+        48
+      ],
+      "summary": "Packs the plugin file: an uncompressed ustar tar archive holding manifest.json first, the compiled library second as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders beside the manifest if there are any. COPYFILE_DISABLE keeps macOS's tar from adding ._ files.",
+      "tags": [
+        "packaging",
+        "tar",
+        "shell"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's overview: what an equalizer does in plain words (hertz, decibels, the bass/middle/treble knobs of an amp), what this plugin is for on any track with or without an amp model, and links into the rest of the manual.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
       "type": "document",
       "name": "SUMMARY.md",
-      "summary": "Table of contents for EQ plugin manual",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook table of contents: the overview plus How to use it, Architecture and strategy, Requirements and assumptions, Installing, Features and their tests, Testing, and Credits.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "table-of-contents"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/SUMMARY.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/README.md",
+      "id": "document:docs/manual/src/credits.md",
       "type": "document",
-      "name": "README",
-      "summary": "Manual introduction",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits for every project the plugin rests on: OxiGuitar's plugin SDK, host and test kit, Rust, Robert Bristow-Johnson's Audio EQ Cookbook for the formulas of every filter, and the tools mdBook and cargo-deny. The filters are the project's own code.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "credits",
+        "licensing"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/README.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/credits.md",
+      "id": "document:docs/manual/src/features.md",
       "type": "document",
-      "name": "Credits",
-      "summary": "Acknowledgments",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature and the tests that check it, in tables whose test names are the ones cargo test prints: Off by default, Basic mode, Graphic mode, per-track settings, the glide, the real-time checks and the build. scripts/test-all.py fails when a feature names no test or names one that doesn't exist, so a new feature gets its row and its tests in the same pull request.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "features",
+        "testing"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/credits.md"
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/src/features.md",
+      "id": "document:docs/manual/src/how-it-works.md",
       "type": "document",
-      "name": "Features",
-      "summary": "Feature list with test references",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "Architecture and strategy: how the plugin fits into OxiGuitar (an effect after the instrument, after the amp when NAM is present), the cookbook biquads and the 20 ms glide, where settings are saved, and the current limitations (fixed frequencies, no analyser or presets) with what is left out on purpose.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "architecture"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/features.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/how-it-works.md",
+      "id": "document:docs/manual/src/install.md",
       "type": "document",
-      "name": "How it works",
-      "summary": "EQ processing pipeline explanation",
+      "name": "install.md",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "Installing: the release files per system (zip, .deb, .rpm, Flatpak, a per-user Windows installer, a macOS .pkg, SHA256SUMS), copying eq.oxp into the plugins folder by hand on each system, and keeping it updated.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "installation"
       ],
-      "complexity": "moderate",
-      "filePath": "docs/manual/src/how-it-works.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/install.md",
+      "id": "document:docs/manual/src/requirements.md",
       "type": "document",
-      "name": "Installation",
-      "summary": "Installation guide",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "Requirements and assumptions: OxiGuitar 0.25 or later (plugin interface 3.0), Windows, macOS or Linux, a plugin that plays the track; and that you set it by ear, with settings saved beside the score.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "requirements"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/install.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/requirements.md",
+      "id": "document:docs/manual/src/testing.md",
       "type": "document",
-      "name": "Requirements",
-      "summary": "System requirements",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run every test with one command (python3 scripts/test-all.py), what it needs (Rust, git, Python 3.8+, Linux build libraries), the stages it runs including the plugin against the newest OxiGuitar release, and how to report a problem.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "testing"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/requirements.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/testing.md",
+      "id": "document:docs/manual/src/use-cases.md",
       "type": "document",
-      "name": "Testing",
-      "summary": "Testing guidelines",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use it: turning it on for a track, the mode picker and sliders with screenshots, Flat, and starting points (taking harshness off a fizzy distorted guitar, adding body to a thin sound set) with pictures.",
       "tags": [
-        "docs"
+        "documentation",
+        "manual",
+        "usage"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/testing.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:docs/manual/src/use-cases.md",
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/eq.rs:Band",
+      "type": "class",
+      "name": "Band",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        36,
+        43
+      ],
+      "summary": "One band of an equalizer: its shape, its frequency in Hz and its gain in dB.",
+      "tags": [
+        "data-model",
+        "dsp",
+        "band"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/eq.rs:Bank",
+      "type": "class",
+      "name": "Bank",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        187,
+        199
+      ],
+      "summary": "Every band an equalizer can have, in series on a stereo track, each gliding to its target gain over GLIDE seconds; what actually plays a track.",
+      "tags": [
+        "dsp",
+        "real-time",
+        "state",
+        "playback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/eq.rs:Chain",
+      "type": "class",
+      "name": "Chain",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        307,
+        309
+      ],
+      "summary": "A fixed series of biquad stages for the bands that change something; no gliding, for a chain that never changes.",
+      "tags": [
+        "dsp",
+        "real-time",
+        "filter-chain"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/eq.rs:Coefficients",
+      "type": "class",
+      "name": "Coefficients",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        47,
+        53
+      ],
+      "summary": "A band's biquad coefficients at one sample rate, divided by a0, ready for the difference equation.",
+      "tags": [
+        "dsp",
+        "math",
+        "coefficients"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/eq.rs:Shape",
+      "type": "class",
+      "name": "Shape",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        21,
+        32
+      ],
+      "summary": "A band's filter shape: LowShelf, Peak { q } or HighShelf — the three biquad types the equalizer uses.",
+      "tags": [
+        "type-definition",
+        "dsp",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib.rs:EqPlugin",
+      "type": "class",
+      "name": "EqPlugin",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        35,
+        37
+      ],
+      "summary": "The plugin itself: implements Plugin, handing OxiGuitar the Equalizers effect and the Track tab's Equalizer section.",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "effect"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib.rs:Equalizers",
+      "type": "class",
+      "name": "Equalizers",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        57,
+        57
+      ],
+      "summary": "The effect `eq` for every track: prepares a track's Equalizer from its settings and pushes every band's new gain as an Update while the song plays.",
+      "tags": [
+        "effect",
+        "plugin",
+        "real-time"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/section.rs:Section",
+      "type": "class",
+      "name": "Section",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        130,
+        133
+      ],
+      "summary": "The section's state in the plugin: the Host to talk to OxiGuitar and the track's settings under a mutex; implements Ui's shown and callback.",
+      "tags": [
+        "ui",
+        "component",
+        "state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Mode",
+      "type": "class",
+      "name": "Mode",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        54,
+        62
+      ],
+      "summary": "Which bands play: Off (the default, the track passes untouched), Basic (three bands) or Graphic (ten); stored as off/basic/graphic.",
+      "tags": [
+        "type-definition",
+        "enum",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Track",
+      "type": "class",
+      "name": "Track",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        85,
+        92
+      ],
+      "summary": "One track's settings: the mode plus the basic and graphic gains; reads and writes the JSON kept beside the score.",
+      "tags": [
+        "data-model",
+        "settings",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Weekly Dependabot updates for the Rust crates and the workflows' actions as pull requests into develop, capped at five open PRs each; OxiGuitar's own crates (oxiguitar-*, pinned by git tag) are ignored because Dependabot cannot resolve their tags.",
+      "tags": [
+        "configuration",
+        "dependabot",
+        "dependencies",
+        "ci"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "type": "config",
+      "name": "book.toml",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The mdBook configuration for the Equalizer plugin manual: title, authors, source folder, and the HTML output's repository and edit links, light default theme with a navy dark theme, and search enabled. .github/workflows/docs.yml builds it and publishes it to GitHub Pages.",
+      "tags": [
+        "configuration",
+        "mdbook",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "type": "config",
+      "name": "suite.json",
+      "filePath": "tests/suite.json",
+      "summary": "The test suite description scripts/test-all.py reads: the repository name and the one plugin (eq, package oxiguitar-eq-plugin, library oxiguitar_eq_plugin). Setup steps, extra stages and corpus settings would be listed here in other OxiGuitar repositories.",
+      "tags": [
+        "configuration",
+        "testing",
+        "test-suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
       "type": "document",
-      "name": "Use Cases",
-      "summary": "Common EQ usage scenarios",
+      "name": "pull_request_template.md",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (linking the issue or roadmap item), how to try it, and a checklist — tests added or updated, docs, CHANGELOG.md and ROADMAP.md updated, CREDITS.md updated for anything ported, and no corpus files added.",
       "tags": [
-        "docs"
+        "documentation",
+        "pull-request",
+        "template"
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/src/use-cases.md"
+      "complexity": "simple"
     },
     {
-      "id": "file:src/lib.rs",
+      "id": "file:scripts/apt-install.sh",
       "type": "file",
-      "name": "lib.rs",
-      "summary": "Plugin entry point: implements OxiGuitar plugin trait for EQ processing",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
       "tags": [
-        "rust",
-        "plugin-entry"
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
       ],
-      "complexity": "moderate",
-      "filePath": "src/lib.rs"
+      "complexity": "moderate"
     },
     {
-      "id": "function:src/lib.rs:plugin_init",
-      "type": "function",
-      "name": "plugin_init",
-      "summary": "Creates the EQ plugin instance",
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
       "tags": [
-        "rust",
-        "init"
+        "testing",
+        "python",
+        "ci",
+        "corpus"
       ],
-      "complexity": "simple",
-      "filePath": "src/lib.rs"
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
     },
     {
       "id": "file:src/eq.rs",
       "type": "file",
       "name": "eq.rs",
-      "summary": "Core EQ engine: parametric bands, gain calculation, frequency response",
+      "filePath": "src/eq.rs",
+      "summary": "Implements the equalizer's DSP: Robert Bristow-Johnson cookbook biquads (low shelf, peak, high shelf) run in transposed direct form II, a Bank that glides every band's gain over 20 ms and recomputes coefficients every 32 frames, and a fixed Chain. Allocation-free on the audio thread.",
       "tags": [
-        "rust",
+        "dsp",
         "audio",
-        "eq"
+        "biquad",
+        "real-time",
+        "equalizer",
+        "tested"
       ],
       "complexity": "complex",
-      "filePath": "src/eq.rs"
+      "languageNotes": "Coefficients are computed in f64 and samples run as f32 in transposed direct form II, so even the 31 Hz band stays exact at 96 kHz."
     },
     {
-      "id": "function:src/eq.rs:apply",
-      "type": "function",
-      "name": "apply",
-      "summary": "Applies EQ settings to audio buffer",
+      "id": "file:src/lib.rs",
+      "type": "file",
+      "name": "lib.rs",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin's crate root: declares the eq, section and settings modules and implements OxiGuitar's Plugin, Effect and Processor traits, wiring a track's saved settings to the EQ Bank that plays it.",
       "tags": [
-        "rust",
-        "audio"
-      ],
-      "complexity": "complex",
-      "filePath": "src/eq.rs"
-    },
-    {
-      "id": "function:src/eq.rs:calculate_frequency_response",
-      "type": "function",
-      "name": "calculate_frequency_response",
-      "summary": "Computes frequency response curve for visualization",
-      "tags": [
-        "rust",
-        "audio"
+        "entry-point",
+        "plugin",
+        "equalizer",
+        "oxiguitar",
+        "tested"
       ],
       "complexity": "moderate",
-      "filePath": "src/eq.rs"
+      "languageNotes": "Exported to the host through oxiguitar_plugin::export_plugin!; the SDK is a git dependency and nothing is published to crates.io."
     },
     {
       "id": "file:src/section.rs",
       "type": "file",
       "name": "section.rs",
-      "summary": "EQ section/band management: add, remove, reorder bands",
+      "filePath": "src/section.rs",
+      "summary": "The Track tab's Equalizer section: implements the SDK's Ui trait, turning a track's settings into the properties ui/eq.slint shows (mode, band faders, Flat) and applying user changes back to the settings.",
       "tags": [
-        "rust",
-        "eq"
+        "ui",
+        "section",
+        "slint",
+        "settings"
       ],
-      "complexity": "moderate",
-      "filePath": "src/section.rs"
+      "complexity": "complex"
     },
     {
       "id": "file:src/settings.rs",
       "type": "file",
       "name": "settings.rs",
-      "summary": "EQ settings: band parameters (frequency, gain, Q, type), presets",
+      "filePath": "src/settings.rs",
+      "summary": "A track's equalizer settings, kept per track in the score's plugin data under oxiguitar.eq: the mode (off/basic/graphic) and both modes' gains, validated to half-decibel steps within ±12 dB, with unknown keys preserved.",
       "tags": [
-        "rust",
-        "eq",
-        "settings"
+        "settings",
+        "serialization",
+        "persistence",
+        "validation"
       ],
-      "complexity": "moderate",
-      "filePath": "src/settings.rs"
-    },
-    {
-      "id": "file:ui/eq.slint",
-      "type": "file",
-      "name": "eq.slint",
-      "summary": "Slint UI: EQ band controls, frequency graph, preset selector",
-      "tags": [
-        "slint",
-        "ui"
-      ],
-      "complexity": "complex",
-      "filePath": "ui/eq.slint"
+      "complexity": "complex"
     },
     {
       "id": "file:tests/contract.rs",
       "type": "file",
       "name": "contract.rs",
-      "summary": "Contract tests: EQ output matches expected frequency response",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite: builds this crate as the .oxp file it ships (a debug build, once) and checks it through OxiGuitar's own plugin host as the app would load it, then runs the equalizer through the suite's real-time checks — nothing allocated and, on Linux, no system call made while it runs. cargo test runs it with the rest.",
       "tags": [
+        "testing",
         "rust",
-        "test"
+        "contract",
+        "real-time"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:ui/eq.slint",
+      "type": "file",
+      "name": "eq.slint",
+      "filePath": "ui/eq.slint",
+      "summary": "The Track tab's Equalizer section, drawn in Slint and packed in the plugin file: the mode combo box, the bands of the mode picked as a row of thin vertical sliders (the gain in dB on top, the band below, as a graphic equalizer's faders), and Flat. The plugin sets every property (src/section.rs) and hears what the user changes through callbacks.",
+      "tags": [
+        "ui",
+        "slint",
+        "widget"
       ],
       "complexity": "moderate",
-      "filePath": "tests/contract.rs"
+      "languageNotes": "Slint declares UI as components with in/out properties and callbacks; <=> binds a property bidirectionally, and export makes the component and struct part of the plugin's UI contract."
     },
     {
-      "id": "file:tests/suite.json",
-      "type": "config",
-      "name": "suite.json",
-      "summary": "Test suite definition",
-      "tags": [
-        "test"
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
       ],
-      "complexity": "simple",
-      "filePath": "tests/suite.json"
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
     },
     {
-      "id": "file:scripts/test-all.py",
-      "type": "script",
-      "name": "test-all.py",
-      "summary": "Test runner",
-      "tags": [
-        "script",
-        "test"
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
       ],
-      "complexity": "simple",
-      "filePath": "scripts/test-all.py"
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
     },
     {
-      "id": "file:docs/manual/book.toml",
-      "type": "config",
-      "name": "book.toml",
-      "summary": "mdBook configuration for EQ manual",
-      "tags": [
-        "config",
-        "docs"
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
       ],
-      "complexity": "simple",
-      "filePath": "docs/manual/book.toml"
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/eq.rs:glide_to",
+      "type": "function",
+      "name": "glide_to",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        225,
+        237
+      ],
+      "summary": "Sets each band's target gain and the per-block step to reach it in GLIDE seconds; runs on the audio thread without allocating.",
+      "tags": [
+        "real-time",
+        "glide",
+        "audio"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/eq.rs:new",
+      "type": "function",
+      "name": "new",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        204,
+        220
+      ],
+      "summary": "Builds a Bank from bands at a sample rate: one stage each, at their coefficients or the identity; the Bank's only allocating call.",
+      "tags": [
+        "factory",
+        "dsp",
+        "initialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/eq.rs:of",
+      "type": "function",
+      "name": "of",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        63,
+        116
+      ],
+      "summary": "Computes a band's cookbook biquad coefficients at a sample rate, or None when the band changes nothing (a 0 dB gain or a frequency the rate can't hold).",
+      "tags": [
+        "dsp",
+        "math",
+        "coefficients"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/eq.rs:process",
+      "type": "function",
+      "name": "process",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        282,
+        302
+      ],
+      "summary": "Filters a block of stereo samples in place through the stages, stepping the glide every BLOCK frames and skipping bands that are the identity with empty state.",
+      "tags": [
+        "real-time",
+        "audio",
+        "dsp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/eq.rs:response",
+      "type": "function",
+      "name": "response",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        120,
+        135
+      ],
+      "summary": "The filter's magnitude response in dB at a frequency — |H(e^jw)| — used by the tests to check each filter against the cookbook's formulas.",
+      "tags": [
+        "dsp",
+        "math",
+        "analysis"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/eq.rs:run",
+      "type": "function",
+      "name": "run",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        156,
+        174
+      ],
+      "summary": "Runs one channel of a stage through the transposed direct form II difference equation, zeroing state values that decay below audible so the tail ends in exact zeros.",
+      "tags": [
+        "dsp",
+        "real-time",
+        "audio"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/eq.rs:step",
+      "type": "function",
+      "name": "step",
+      "filePath": "src/eq.rs",
+      "lineRange": [
+        258,
+        279
+      ],
+      "summary": "Advances every gliding band one block's step toward its target, recomputing each stage's coefficients; clears the gliding flag once all arrive.",
+      "tags": [
+        "glide",
+        "real-time",
+        "dsp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:callback",
+      "type": "function",
+      "name": "callback",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        158,
+        171
+      ],
+      "summary": "Ui::callback for the eq view: applies the change under the mutex, saves the new settings to the track and refreshes the view.",
+      "tags": [
+        "ui",
+        "event-handler",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:change",
+      "type": "function",
+      "name": "change",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        91,
+        118
+      ],
+      "summary": "Applies a UI callback (mode-chosen, band-slid, flat) to a track's settings; returns false when it changes nothing, leaving the settings untouched.",
+      "tags": [
+        "ui",
+        "event-handler",
+        "settings"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:properties",
+      "type": "function",
+      "name": "properties",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        46,
+        79
+      ],
+      "summary": "Builds the section's Slint properties for a track's settings: the mode list and index, one band struct per fader (name, gain, text) and the Flat button's state.",
+      "tags": [
+        "ui",
+        "serialization",
+        "properties"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/section.rs:shown",
+      "type": "function",
+      "name": "shown",
+      "filePath": "src/section.rs",
+      "lineRange": [
+        146,
+        156
+      ],
+      "summary": "Ui::shown for the eq view: parses the track's settings and pushes the section's properties to the host.",
+      "tags": [
+        "ui",
+        "event-handler",
+        "view"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:bands",
+      "type": "function",
+      "name": "bands",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        190,
+        212
+      ],
+      "summary": "The picked mode's bands only, at their gains; empty when the mode is off.",
+      "tags": [
+        "dsp",
+        "settings",
+        "query"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/settings.rs:every_band",
+      "type": "function",
+      "name": "every_band",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        155,
+        186
+      ],
+      "summary": "Every band the equalizer has — basic then graphic — each at its gain when its mode is picked and 0 dB otherwise, in a fixed shape so a change while the song plays is a glide.",
+      "tags": [
+        "dsp",
+        "settings",
+        "real-time"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/settings.rs:from_map",
+      "type": "function",
+      "name": "from_map",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        118,
+        124
+      ],
+      "summary": "Reads a Track from a settings map; anything missing or of the wrong type keeps its default.",
+      "tags": [
+        "deserialization",
+        "settings",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:from_text",
+      "type": "function",
+      "name": "from_text",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        127,
+        132
+      ],
+      "summary": "Reads a Track from the JSON text the player prepares with; unparsable text falls back to the default.",
+      "tags": [
+        "deserialization",
+        "settings",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:gain",
+      "type": "function",
+      "name": "gain",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        96,
+        103
+      ],
+      "summary": "Clamps a gain to ±12 dB on the half-decibel grid, mapping anything non-finite to 0 and avoiding -0.0.",
+      "tags": [
+        "validation",
+        "math",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:key",
+      "type": "function",
+      "name": "key",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        66,
+        72
+      ],
+      "summary": "The mode's name as kept in the settings file: off, basic or graphic.",
+      "tags": [
+        "serialization",
+        "settings",
+        "mode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:shown",
+      "type": "function",
+      "name": "shown",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        142,
+        148
+      ],
+      "summary": "Mutable access to the picked mode's gains; none when the mode is off.",
+      "tags": [
+        "query",
+        "settings",
+        "mode"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:write",
+      "type": "function",
+      "name": "write",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        135,
+        139
+      ],
+      "summary": "Writes the mode and both gain arrays into a settings map, keeping keys a later version added.",
+      "tags": [
+        "serialization",
+        "settings",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "The project's changelog in Keep a Changelog and Semantic Versioning format: every release from 0.1.0 (the effect, the Track tab's Equalizer section, the contract test and real-time checks) to 0.7.2 (the manifest's manual key), including the plugin interface migrations 1.8 → 2.0 → 3.0 and the tar-archive plugin file.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "releases"
+      ],
+      "complexity": "simple"
     }
   ],
   "edges": [
     {
-      "source": "file:.github/workflows/ci.yml",
-      "target": "file:.github/workflows/docs.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:.github/workflows/publish.yml",
-      "target": "file:.github/workflows/release.yml",
-      "type": "related",
-      "direction": "bidirectional",
-      "weight": 0.5
-    },
-    {
-      "source": "file:.github/workflows/docs.yml",
-      "target": "file:.github/workflows/release.yml",
-      "type": "depends-on",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/eq.slint",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
     },
     {
       "source": "file:build-oxp.sh",
-      "target": "file:Cargo.toml",
-      "type": "uses",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.8
+      "weight": 1
     },
     {
-      "source": "file:deny.toml",
-      "target": "file:Cargo.toml",
-      "type": "validates",
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 1
     },
     {
-      "source": "file:clippy.toml",
-      "target": "file:Cargo.toml",
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/eq.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/section.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:tests/contract.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/eq.slint",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/eq.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
       "type": "configures",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 0.6
     },
     {
-      "source": "file:manifest.json",
-      "target": "file:Cargo.toml",
-      "type": "references",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:README.md",
-      "target": "file:CONTRIBUTING.md",
-      "type": "references",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/how-it-works.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/install.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/requirements.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/SUMMARY.md",
-      "target": "file:docs/manual/src/use-cases.md",
-      "type": "links_to",
-      "direction": "forward",
-      "weight": 0.8
-    },
-    {
-      "source": "file:docs/manual/src/how-it-works.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "references",
+      "source": "config:docs/manual/book.toml",
+      "target": "document:docs/manual/src/SUMMARY.md",
+      "type": "configures",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/install.md",
-      "target": "file:docs/manual/src/requirements.md",
-      "type": "references",
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "file:docs/manual/src/features.md",
-      "target": "file:docs/manual/src/testing.md",
-      "type": "references",
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.6
+      "weight": 1
     },
     {
-      "source": "file:docs/manual/src/use-cases.md",
-      "target": "file:docs/manual/src/how-it-works.md",
-      "type": "references",
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.6
+      "weight": 1
     },
     {
-      "source": "file:README.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "links_to",
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 1
     },
     {
-      "source": "file:docs/manual/src/testing.md",
-      "target": "file:docs/manual/src/features.md",
-      "type": "references",
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 1
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/eq.rs",
-      "type": "depends-on",
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 1
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/section.rs",
-      "type": "depends-on",
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 1
     },
     {
-      "source": "file:src/lib.rs",
-      "target": "file:src/settings.rs",
-      "type": "depends-on",
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.9
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
     },
     {
       "source": "file:src/eq.rs",
-      "target": "file:src/settings.rs",
-      "type": "depends-on",
+      "target": "class:src/eq.rs:Band",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Band",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Bank",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Bank",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Chain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Chain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Coefficients",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Coefficients",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Shape",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "class:src/eq.rs:Shape",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "file:tests/contract.rs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:glide_to",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:glide_to",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:new",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:new",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:of",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:of",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:process",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:process",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:response",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:response",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:run",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/eq.rs",
+      "target": "function:src/eq.rs:step",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:EqPlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:EqPlugin",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:Equalizers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:Equalizers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/contract.rs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "class:src/section.rs:Section",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
       "source": "file:src/section.rs",
-      "target": "file:src/settings.rs",
-      "type": "depends-on",
+      "target": "function:src/section.rs:callback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:change",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:change",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:ui/eq.slint",
-      "target": "file:src/settings.rs",
-      "type": "depends-on",
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "contains",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 1
     },
     {
-      "source": "file:ui/eq.slint",
-      "target": "file:src/section.rs",
-      "type": "depends-on",
-      "direction": "forward",
-      "weight": 0.7
-    },
-    {
-      "source": "file:tests/contract.rs",
-      "target": "file:src/eq.rs",
-      "type": "tests",
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:properties",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:tests/contract.rs",
-      "target": "file:src/lib.rs",
-      "type": "tests",
+      "source": "file:src/section.rs",
+      "target": "function:src/section.rs:shown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Mode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Mode",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
     },
     {
-      "source": "file:scripts/test-all.py",
-      "target": "file:Cargo.toml",
-      "type": "uses",
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Track",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Track",
+      "type": "exports",
       "direction": "forward",
       "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:bands",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:bands",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:every_band",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:every_band",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_map",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_map",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:gain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:gain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:shown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:shown",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:write",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:write",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
     },
     {
       "source": "file:src/lib.rs",
-      "target": "function:src/lib.rs:plugin_init",
-      "type": "contains",
+      "target": "file:src/eq.rs",
+      "type": "imports",
       "direction": "forward",
-      "weight": 1.0
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     },
     {
-      "source": "file:src/eq.rs",
-      "target": "function:src/eq.rs:apply",
-      "type": "contains",
+      "source": "file:src/lib.rs",
+      "target": "file:src/section.rs",
+      "type": "imports",
       "direction": "forward",
-      "weight": 1.0
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     },
     {
-      "source": "file:src/eq.rs",
-      "target": "function:src/eq.rs:calculate_frequency_response",
-      "type": "contains",
+      "source": "file:src/lib.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
       "direction": "forward",
-      "weight": 1.0
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     },
     {
-      "source": "file:docs/manual/book.toml",
-      "target": "file:docs/manual/src/SUMMARY.md",
-      "type": "references",
+      "source": "file:src/section.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
       "direction": "forward",
-      "weight": 0.7
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     },
     {
-      "source": "file:README.md",
-      "target": "file:docs/manual/src/README.md",
-      "type": "documents",
+      "source": "file:src/settings.rs",
+      "target": "file:src/eq.rs",
+      "type": "imports",
       "direction": "forward",
-      "weight": 0.6
+      "weight": 0.7,
+      "recoveredFromImportMap": true
     }
   ],
   "layers": [
     {
-      "name": "CI/CD Pipelines",
-      "nodes": [
-        "file:.github/workflows/ci.yml",
-        "file:.github/workflows/docs.yml",
-        "file:.github/workflows/publish.yml",
-        "file:.github/workflows/release.yml"
-      ],
-      "description": "CI/CD Pipelines layer"
-    },
-    {
-      "name": "Documentation",
-      "nodes": [
-        "file:README.md",
-        "file:CHANGELOG.md",
-        "file:CONTRIBUTING.md",
-        "file:docs/manual/src/SUMMARY.md",
-        "file:docs/manual/src/README.md",
-        "file:docs/manual/src/credits.md",
-        "file:docs/manual/src/features.md",
-        "file:docs/manual/src/how-it-works.md",
-        "file:docs/manual/src/install.md",
-        "file:docs/manual/src/requirements.md",
-        "file:docs/manual/src/testing.md",
-        "file:docs/manual/src/use-cases.md",
-        "file:docs/manual/book.toml"
-      ],
-      "description": "Documentation layer"
-    },
-    {
-      "name": "Plugin Source",
-      "nodes": [
-        "file:CLAUDE.md",
-        "file:manifest.json",
-        "file:src/lib.rs",
-        "function:src/lib.rs:plugin_init",
+      "id": "layer:signal-processing",
+      "name": "Signal Processing",
+      "description": "The equalizer's sound engine: Robert Bristow-Johnson cookbook biquad filters, the per-band gain model with its 20 ms glide, and the per-track settings that drive them.",
+      "nodeIds": [
         "file:src/eq.rs",
-        "function:src/eq.rs:apply",
-        "function:src/eq.rs:calculate_frequency_response",
-        "file:src/section.rs",
         "file:src/settings.rs"
-      ],
-      "description": "Plugin Source layer"
+      ]
     },
     {
-      "name": "Configuration",
-      "nodes": [
-        "file:Cargo.toml",
-        "file:clippy.toml",
-        "file:deny.toml",
-        "file:rustfmt.toml"
-      ],
-      "description": "Configuration layer"
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "Everything OxiGuitar touches directly: the Plugin/Effect/Processor implementation, the Track tab's Equalizer section, its Slint UI, and the manifest that names the plugin and places the section.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "file:src/section.rs",
+        "file:ui/eq.slint",
+        "config:manifest.json"
+      ]
     },
     {
-      "name": "Scripts",
-      "nodes": [
-        "file:build-oxp.sh",
-        "file:scripts/test-all.py"
-      ],
-      "description": "Scripts layer"
-    },
-    {
-      "name": "UI",
-      "nodes": [
-        "file:ui/eq.slint"
-      ],
-      "description": "UI layer"
-    },
-    {
-      "name": "Test Infrastructure",
-      "nodes": [
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "How the plugin is checked: the contract suite that loads the built eq.oxp through OxiGuitar's own host, the suite description the runner reads, and the one-command runner that also pushes corpus files through the newest core release.",
+      "nodeIds": [
         "file:tests/contract.rs",
-        "file:tests/suite.json"
-      ],
-      "description": "Test Infrastructure layer"
+        "config:tests/suite.json",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "Compiling and packing the .oxp plugin file per system, and the Rust toolchain policies every build must pass: MSRV 1.99, lints, formatting, and the licence and advisory checks of cargo-deny.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml"
+      ]
+    },
+    {
+      "id": "layer:ci-pipelines",
+      "name": "CI and Releases",
+      "description": "GitHub Actions workflows for integration, documentation, publishing and releases, the runner helper they depend on (mirror-tolerant apt installs), and Dependabot's weekly update configuration.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/release.yml",
+        "config:.github/dependabot.yml",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Documentation",
+      "description": "Repo-facing documents: the README, the Keep a Changelog changelog, the contributing guide, the standing rules for AI-assisted work, and the pull request template.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:CLAUDE.md",
+        "document:.github/pull_request_template.md"
+      ]
+    },
+    {
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The mdBook manual published to GitHub Pages: overview, how to use it, architecture and strategy, requirements, installation, the features-and-tests tables, testing, and credits.",
+      "nodeIds": [
+        "config:docs/manual/book.toml",
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md"
+      ]
     }
   ],
   "tour": [
     {
-      "title": "Plugin Overview",
-      "nodeId": "file:README.md",
-      "summary": "oxiguitar-eq plugin overview",
-      "layer": "Documentation"
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with README.md: oxiguitar-eq is the equalizer plugin for OxiGuitar, shaping any track's sound — guitars, basses, drums, keys — with or without an amp model, in Off, Basic (three bands) or Graphic (ten bands) mode. manifest.json beside it is what OxiGuitar reads: the plugin id oxiguitar.eq, interface 3.0, one effect at order 300, and the Slint UI packed into the eq.oxp file. Together they map the tour ahead: everything after this is the sound itself, the contract with the host, or how the plugin is checked and shipped.",
+      "nodeIds": [
+        "document:README.md",
+        "config:manifest.json"
+      ]
     },
     {
-      "title": "Plugin Entry",
-      "nodeId": "file:src/lib.rs",
-      "summary": "Plugin entry point",
-      "layer": "Plugin Source"
+      "order": 2,
+      "title": "The Sound Engine",
+      "description": "src/eq.rs is where the sound happens: a fixed chain of Robert Bristow-Johnson cookbook biquads — low shelf, peak, high shelf — whose coefficients are recomputed every 32 frames as the Bank glides each band's gain toward its target over 20 ms. The same file answers whether the EQ is flat (all gains zero) so the plugin can bypass itself. Every other file in the crate either feeds this one or reports on what it did.",
+      "nodeIds": [
+        "file:src/eq.rs"
+      ]
     },
     {
-      "title": "eq.rs",
-      "nodeId": "file:src/eq.rs",
-      "summary": "src/eq.rs component",
-      "layer": "Plugin Source"
+      "order": 3,
+      "title": "Per-Track Settings",
+      "description": "src/settings.rs defines what an equalizer setting is: a Mode (Off, Basic, Graphic), a Track holding the band gains, and the gain parsing that clamps to −12..+12 dB in half-dB steps. Settings are saved as JSON per track under oxiguitar.eq in the song's .oxg file, so a track keeps its sound between sessions. The engine from Step 2 reads these values; the section in Step 5 edits them.",
+      "nodeIds": [
+        "file:src/settings.rs"
+      ]
     },
     {
-      "title": "",
-      "nodeId": "file:ui/eq.slint",
-      "summary": "ui/ component",
-      "layer": "UI"
+      "order": 4,
+      "title": "The Plugin's Face to OxiGuitar",
+      "description": "src/lib.rs is the crate root and the most-depended-upon file in the repository: it implements OxiGuitar's Plugin, Effect and Processor traits and wires a track's saved settings to the Bank that plays them, with Equalizers as the registry of EQ instances the host drives. Because the host loads this crate as eq.oxp, everything the previous steps do is only real through this file. The contract test in Step 6 checks it the way the app will.",
+      "nodeIds": [
+        "file:src/lib.rs"
+      ],
+      "languageLesson": "Rust plugins as libraries: the SDK's export_plugin! macro generates the cdylib's entry points (including the two unsafe attributes the crate's lints allow), and the plugin is never run as a program — OxiGuitar loads it and calls its trait methods."
     },
     {
-      "title": "Cargo.toml",
-      "nodeId": "file:Cargo.toml",
-      "summary": "Cargo.toml component",
-      "layer": "Configuration"
+      "order": 5,
+      "title": "The Track Tab's Section",
+      "description": "This step joins the two halves of the user's view. ui/eq.slint draws the Track tab's Equalizer section — the mode combo box, a row of thin vertical faders (the gain in dB over the band in Hz), and Flat — while src/section.rs is the bridge: it pushes the settings from Step 3 into the UI's properties and applies what the user changes back, returning false when nothing changes so the song is not marked dirty.",
+      "nodeIds": [
+        "file:src/section.rs",
+        "file:ui/eq.slint"
+      ],
+      "languageLesson": "Slint declares UI as components with in/out properties and callbacks: section.rs sets every property and handles the mode-chosen, band-slid and flat callbacks, and <=> binds the mode combo box's current-index to the plugin's mode property bidirectionally."
     },
     {
-      "title": "ci.yml",
-      "nodeId": "file:.github/workflows/ci.yml",
-      "summary": ".github/workflows/ci.yml component",
-      "layer": "CI/CD Pipelines"
+      "order": 6,
+      "title": "The Contract Test",
+      "description": "tests/contract.rs checks the plugin the way OxiGuitar itself will meet it: it builds this crate as the .oxp file it ships and loads it through OxiGuitar's own plugin host and test kit. The real-time test then runs the effect with every band moved, in both Basic and Graphic settings, asserting the real-time contract — the effect prepares, runs, and allocates nothing while it runs. That constraint is why the engine in Step 2 is written the way it is.",
+      "nodeIds": [
+        "file:tests/contract.rs"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "One Command, Every Test",
+      "description": "scripts/test-all.py is the repository's single test runner: cargo test over the workspace with a progress bar, then the plugin against the newest release of OxiGuitar — fetched into a shared cache, packed as eq.oxp, checked with oxiguitar-plugin-test, and pushed through the core with every corpus file it understands. tests/suite.json is the small description the runner reads (repository name, the one plugin, setup steps and stages). The run writes summary.md, test-all.log and per-corpus reports to target/test-all/<time>/ and exits 0 passed, 1 failed, 2 could not start.",
+      "nodeIds": [
+        "file:scripts/test-all.py",
+        "config:tests/suite.json"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Building and Shipping",
+      "description": "The release workflow is how eq.oxp reaches users: on v* tags it delegates to the shared plugin-release workflow in oxiguitar-packages, which runs build-oxp.sh on Linux, Windows and macOS (x86_64 and ARM64) and packages the results — zips, .deb, .rpm, a per-user Windows installer, a macOS .pkg and SHA256SUMS — as a draft release. build-oxp.sh compiles the cdylib with the oxp feature, joining both macOS processors with lipo, and packs the uncompressed ustar tar the host reads. The CI workflow is the same machinery's daily half: a six-system test matrix plus fmt, clippy, cargo-deny, the DCO check and the features-page check.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/ci.yml"
+      ],
+      "languageLesson": "GitHub Actions YAML: jobs run in parallel and steps in order, a matrix multiplies one job across systems, and `uses: owner/repo/.github/workflows/file.yml@ref` calls a workflow in another repository as a reusable one — here the release and publish workflows delegate everything to oxiguitar-packages."
+    },
+    {
+      "order": 9,
+      "title": "The Manual",
+      "description": "The tour ends where the user starts: the mdBook manual, published to GitHub Pages by the docs workflow. how-it-works.md states the architecture in prose — the plugin's place after the instrument and the amp, the cookbook biquads and the 20 ms glide, where settings live, and what is left out on purpose; features.md lists every feature beside the tests that check it, and scripts/test-all.py fails when a feature names no test. Read after the code, these two close the loop: the docs and the tests are the same contract seen from two sides.",
+      "nodeIds": [
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/features.md"
+      ]
     }
   ]
 }
